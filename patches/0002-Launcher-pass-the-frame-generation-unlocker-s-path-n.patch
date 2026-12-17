@@ -1,0 +1,45 @@
+From 47fe654318e92df14870afd8794868d85a2489fb Mon Sep 17 00:00:00 2001
+From: blessedmoha <360332390+blessedmoha@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 06:24:56 +0300
+Subject: [PATCH 2/2] Launcher: pass the frame generation unlocker's path, note
+ the fork's changes
+
+ENV_AMD.ps1 turned the launcher's MFG_UNLOCKER=1 into BOGDY_MFG_UNLOCKER=1, which the engine reads as a DLL path (os error 126). It is now the path of mfg\winmm.dll when that file is there.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+---
+ NOTICE.md           | 7 +++++++
+ scripts/ENV_AMD.ps1 | 2 +-
+ 2 files changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/NOTICE.md b/NOTICE.md
+index 6f78d06..faebe02 100644
+--- a/NOTICE.md
++++ b/NOTICE.md
+@@ -215,3 +215,10 @@ and listed in licenses\THIRD-PARTY.txt. The Visual C++ runtime is not included (
+ - `crates/bogdy-shader/src/emit/partial_wave_tests.rs`: Adapted from lanjak's LarpCity #5459 tests via lucasreis1, bogdy-rdna #51.
+ - `crates/bogdy-ultrawide/CREDITS.txt`: VODKA's ultrawide support (launcher: Graphics > Ultrawide, or BOGDY_ULTRAWIDE=1)
+ - `shaders/replace/0aa7934094794dbf.compute.hlsl`: Adapted from iws322112, LarpCity #183 via lucasreis1, bogdy-rdna #51.
++
++## Fork changes (2026-12-17)
++
++- `crates/bogdy-gpu/src/framewarp.rs` and `crates/bogdy-gpu/src/framewarp/camera_tests.rs` are VODKA v0.7.6's
++  (skuza-oss/vodka, GPL-3.0; `larp` renamed to `bogdy`), with the Frame Warp status notes of its `dlssfg.rs` and the
++  overlay rows adapted in `crates/bogdy-gpu/src/overlay/perf.rs`.
++- `scripts/ENV_AMD.ps1`: the launcher's `MFG_UNLOCKER=1` becomes the path of `mfg\winmm.dll`.
+diff --git a/scripts/ENV_AMD.ps1 b/scripts/ENV_AMD.ps1
+index 9e0d826..8f03770 100644
+--- a/scripts/ENV_AMD.ps1
++++ b/scripts/ENV_AMD.ps1
+@@ -265,7 +265,7 @@ function Set-BogdyEngineEnvironment {
+             elseif ($k -eq 'FRAME_GENERATION' -and $v -match '^[A-Za-z0-9.]{1,8}$') { $env:BOGDY_FRAME_GENERATION_DEFAULT = $v }
+             # The vendor whose card a hybrid laptop runs on, and NVIDIA's opt-in MFG unlocker.
+             elseif ($k -eq 'GPU_VENDOR' -and $v -match '^(AMD|NVIDIA)$') { Set-Item "env:BOGDY_$k" $v }
+-            elseif ($k -eq 'MFG_UNLOCKER' -and $v -match '^[01]$') { Set-Item "env:BOGDY_$k" $v }
++            elseif ($k -eq 'MFG_UNLOCKER' -and $v -match '^[01]$') { if ($v -eq '1' -and (Test-Path -LiteralPath (Join-Path $Root 'mfg\winmm.dll'))) { $env:BOGDY_MFG_UNLOCKER = Join-Path $Root 'mfg\winmm.dll' } else { Set-Item "env:BOGDY_$k" $v } }
+             # The vehicle camera's auto-center (on|off); auto, the launcher's default, sends nothing and leaves it to
+             # the F10 menu / bindings.ini (a change there wins for the run).
+             elseif ($k -eq 'VEHICLE_AUTO_CENTER' -and $v -match '^(on|off)$') { Set-Item "env:BOGDY_$k" $v.ToLowerInvariant() }
+-- 
+2.56.1.windows.2
+
