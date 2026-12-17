@@ -27,7 +27,7 @@ victory-amd.exe nvprofile
 
 | Setup | Result |
 |---|---|
-| Frame Warp + DLSS frame generation 4x (unlocker), setting applied | played about 9 minutes and closed normally, no device removal (one session) |
+| Frame Warp + DLSS frame generation 4x (unlocker), setting applied | played about 8 minutes, no device removal (one session) |
 | Same at 6x, setting applied | one session ended after about 3 minutes: access violation inside the NVIDIA driver (`nvwgf2umx.dll`), reached from the DLSS-G present thread through the unlocker |
 | Any multiplier, setting missing | device removed within 1 to 5 minutes (10 sessions: 7 with the stock engine, 3 with patched builds) |
 
